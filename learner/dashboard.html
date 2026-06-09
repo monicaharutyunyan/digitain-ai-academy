@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "learner", active: "dashboard.html", title: "Dashboard" });
+
+    const cont = document.getElementById("content");
+    const found = COURSES.find(c => c.id === "foundations");
+    const prod  = COURSES.find(c => c.id === "product");
+
+    const activityIco = { done:"✅", badge:"🏅", start:"▶️", quiz:"📝" };
+
+    cont.innerHTML = `
+      <!-- Welcome banner -->
+      <div class="path-banner mb-24">
+        <div style="position:relative;z-index:1;max-width:640px">
+          <div class="chip" style="background:rgba(255,255,255,.18);color:#fff;border:none;margin-bottom:12px">${icon("flame",13)} 5-day streak</div>
+          <h1 style="font-size:26px;margin-bottom:8px">Welcome back, ${CURRENT_USER.name.split(" ")[0]} 👋</h1>
+          <p style="opacity:.9;font-size:15px;margin:0 0 18px">
+            You're <strong>68%</strong> through the mandatory AI Foundations path. Keep the momentum going —
+            your next lesson is ready.
+          </p>
+          <a class="btn lg" style="background:#fff;color:var(--brand-dark);border:none" href="lesson.html">
+            ${icon("play",16)} Resume: Iterating &amp; Refining Prompts
+          </a>
+        </div>
+      </div>
+
+      <!-- Stat tiles -->
+      <div class="grid mb-24" style="grid-template-columns:repeat(4,1fr)">
+        ${statTile("📚","Courses in progress","2","Across 2 levels","#00aabe")}
+        ${statTile("⏱️","Hours learned","11.5h","+2.5h this week","#0891a5")}
+        ${statTile("🏅","Badges earned","3","of 6 available","#7c3aed")}
+        ${statTile("🎯","Lessons completed","18","of 70 assigned","#16a34a")}
+      </div>
+
+      <div class="row" style="align-items:flex-start">
+        <!-- LEFT column -->
+        <div style="flex:2;min-width:0" class="grid">
+          <!-- Continue learning -->
+          <div class="card card-pad">
+            <div class="between mb-16">
+              <h3 style="font-size:16px">Continue learning</h3>
+              <a class="btn ghost sm" href="my-learning.html">View all ${icon("arrow",14)}</a>
+            </div>
+            ${continueCard(found)}
+            ${continueCard(prod)}
+          </div>
+
+          <!-- Recommended -->
+          <div class="card card-pad">
+            <h3 style="font-size:16px" class="mb-16">Recommended for your role</h3>
+            <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+              ${COURSES.filter(c => !c.enrolled).slice(0,2).map(miniCourse).join("")}
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT column -->
+        <div style="flex:1;min-width:0" class="grid">
+          <!-- Deadlines -->
+          <div class="card card-pad">
+            <h3 style="font-size:16px" class="mb-16">Upcoming deadlines</h3>
+            ${DEADLINES.map(d => `
+              <div class="between" style="padding:11px 0;border-bottom:1px solid var(--border)">
+                <div>
+                  <div class="fw-600 text-sm">${d.txt}</div>
+                  <div class="text-xs ${d.urgent ? "" : "muted"}" style="${d.urgent?"color:var(--warning)":""}">${d.due}</div>
+                </div>
+                <span class="chip ${d.urgent?"amber":""}">${d.urgent?"Soon":"Later"}</span>
+              </div>`).join("")}
+          </div>
+
+          <!-- Activity -->
+          <div class="card card-pad">
+            <h3 style="font-size:16px" class="mb-16">Recent activity</h3>
+            ${ACTIVITY.map(a => `
+              <div class="flex gap-12" style="padding:9px 0">
+                <div style="font-size:16px">${activityIco[a.type]||"•"}</div>
+                <div>
+                  <div class="text-sm">${a.txt}</div>
+                  <div class="text-xs faint">${a.when}</div>
+                </div>
+              </div>`).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+
+    function statTile(ico, lbl, val, trend, color) {
+      return `<div class="stat">
+        <div class="stat-ico" style="background:${color}1a;color:${color};font-size:20px">${ico}</div>
+        <div class="stat-val">${val}</div>
+        <div class="stat-lbl">${lbl}</div>
+        <div class="stat-trend trend-up">${trend}</div>
+      </div>`;
+    }
+
+    function continueCard(c) {
+      const lvl = LEVELS.find(l => l.id === c.level);
+      return `<a href="course.html" style="display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)">
+        <div style="width:56px;height:56px;border-radius:12px;background:${c.color}1a;display:grid;place-items:center;font-size:26px;flex-shrink:0">${c.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div class="between" style="margin-bottom:6px">
+            <div class="fw-600">${c.title}</div>
+            <span class="text-sm muted">${c.progress}%</span>
+          </div>
+          ${bar(c.progress, c.progress>60?"green":"")}
+          <div class="text-xs muted" style="margin-top:6px">${lvl.tag} · ${c.lessons} lessons · ${c.hours}h</div>
+        </div>
+        <div class="btn primary sm">${icon("play",14)} Resume</div>
+      </a>`;
+    }
+
+    function miniCourse(c) {
+      return `<a href="course.html" class="course-card">
+        <div class="course-thumb" style="background:linear-gradient(135deg,${c.color},${c.color}aa);height:88px;font-size:30px">${c.icon}
+          <span class="chip lvl" style="background:rgba(255,255,255,.9);color:${c.color};border:none">Level ${c.level}</span>
+        </div>
+        <div class="course-body">
+          <h4>${c.title}</h4>
+          <div class="course-meta">${icon("book",13)} ${c.lessons} lessons <span>·</span> ${icon("clock",13)} ${c.hours}h</div>
+        </div>
+      </a>`;
+    }
+  </script>
+</body>
+</html>

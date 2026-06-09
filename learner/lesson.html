@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "learner", active: "my-learning.html", title: "Lesson" });
+    const cont = document.getElementById("content");
+    const L = ACTIVE_LESSON;
+
+    cont.innerHTML = `
+      <a class="btn ghost sm mb-16" href="course.html">← Back to course</a>
+
+      <div class="row" style="align-items:flex-start">
+        <!-- MAIN -->
+        <div style="flex:2.2;min-width:0">
+          <div class="text-xs fw-600 muted mb-8">${L.course} · ${L.module}</div>
+          <h2 style="font-size:22px" class="mb-16">${L.title}</h2>
+
+          <!-- Video player -->
+          <div class="player mb-16">
+            <button class="play-btn" onclick="this.innerHTML='⏸'">${icon("play",30)}</button>
+            <span class="chip cc" style="background:rgba(255,255,255,.16);color:#fff;border:none">EN subtitles · HY audio</span>
+            <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,.2)">
+              <div style="width:35%;height:100%;background:var(--brand)"></div>
+            </div>
+          </div>
+          <div class="between mb-24">
+            <span class="muted text-sm">${icon("clock",13)} ${L.min} min · Lesson ${L.number} of ${L.total}</span>
+            <div class="flex gap-8">
+              <button class="btn sm">🔊 Audio version</button>
+              <button class="btn sm">EN ⇄ ՀՅ</button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs">
+            <button class="tab active" data-tab="takeaways">Key takeaways</button>
+            <button class="tab" data-tab="materials">Materials</button>
+            <button class="tab" data-tab="quiz">Knowledge check</button>
+            <button class="tab" data-tab="transcript">Transcript</button>
+          </div>
+
+          <div id="tab-takeaways" class="tabpanel">
+            <div class="card card-pad">
+              <h4 class="mb-16">What you'll remember</h4>
+              ${L.takeaways.map(t => `
+                <div class="flex gap-12" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                  <span style="color:var(--success);flex-shrink:0">${icon("check",18)}</span>
+                  <span>${t}</span>
+                </div>`).join("")}
+            </div>
+          </div>
+
+          <div id="tab-materials" class="tabpanel" style="display:none">
+            <div class="card card-pad">
+              <h4 class="mb-16">Downloadable materials</h4>
+              ${L.materials.map(m => `
+                <div class="between" style="padding:12px 0;border-bottom:1px solid var(--border)">
+                  <div class="flex items-center gap-12">
+                    <span style="color:var(--brand)">${icon("doc",20)}</span>
+                    <div><div class="fw-600 text-sm">${m.name}</div><div class="text-xs muted">${m.type} · ${m.size}</div></div>
+                  </div>
+                  <button class="btn sm">${icon("download",14)} Download</button>
+                </div>`).join("")}
+            </div>
+          </div>
+
+          <div id="tab-quiz" class="tabpanel" style="display:none">
+            <div class="card card-pad">
+              <h4 class="mb-8">Knowledge check</h4>
+              <p class="muted mb-16">${L.quiz.q}</p>
+              ${L.quiz.options.map((o,i) => `
+                <div class="quiz-opt" data-correct="${o.correct}" onclick="answer(this)">
+                  <div class="mark"></div>
+                  <span>${o.t}</span>
+                </div>`).join("")}
+              <div id="quiz-feedback" style="display:none" class="mt-16"></div>
+            </div>
+          </div>
+
+          <div id="tab-transcript" class="tabpanel" style="display:none">
+            <div class="card card-pad">
+              <h4 class="mb-16">Transcript <span class="chip">Auto-generated</span></h4>
+              <p class="muted" style="line-height:1.8">
+                Prompting is rarely a one-shot effort. In this lesson we treat it as a conversation:
+                you give an instruction, read the result, and refine. Rather than starting over when an answer
+                misses the mark, tell the model exactly what to change — the format, the length, the tone…
+                <br><br>
+                <span class="faint">[ Full transcript available in Armenian and English. ]</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Footer nav -->
+          <div class="between mt-24">
+            <button class="btn">← Previous lesson</button>
+            <button class="btn primary lg" onclick="alert('Lesson marked complete ✅ (mockup)')">
+              ${icon("check",16)} Mark complete &amp; continue →
+            </button>
+          </div>
+        </div>
+
+        <!-- SIDEBAR: module contents -->
+        <div style="flex:1;min-width:0">
+          <div class="card card-pad" style="position:sticky;top:88px">
+            <div class="between mb-16">
+              <h4>${ACTIVE_MODULE.module}</h4>
+              <span class="chip blue">4/6</span>
+            </div>
+            ${bar(66, "")}
+            <div style="margin-top:16px">
+              ${ACTIVE_MODULE.lessons.map((ls,i) => `
+                <a href="${ls.status!=="locked"?"lesson.html":"#"}" class="flex items-center gap-12"
+                   style="padding:10px 8px;border-radius:8px;${ls.status==="current"?"background:var(--brand-50)":""}">
+                  <div class="lstat ${ls.status}" style="width:24px;height:24px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:700">${ls.status==="done"?icon("check",13):ls.status==="locked"?icon("lock",11):i+1}</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="text-sm ${ls.status==="current"?"fw-700":""}" style="${ls.status==="current"?"color:var(--brand)":""}">${ls.title}</div>
+                    <div class="text-xs faint">${ls.min} min</div>
+                  </div>
+                </a>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Tab switching
+    document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".tabpanel").forEach(p => p.style.display = "none");
+      t.classList.add("active");
+      document.getElementById("tab-" + t.dataset.tab).style.display = "block";
+    });
+
+    function answer(el) {
+      document.querySelectorAll(".quiz-opt").forEach(o => o.style.pointerEvents = "none");
+      const fb = document.getElementById("quiz-feedback");
+      if (el.dataset.correct === "true") {
+        el.classList.add("correct");
+        el.querySelector(".mark").innerHTML = '<span style="color:#fff;font-size:13px">✓</span>';
+        fb.innerHTML = `<div class="chip green" style="padding:10px 14px">🎉 Correct! Specific, actionable refinements get better results.</div>`;
+      } else {
+        el.style.borderColor = "var(--danger)"; el.style.background = "var(--danger-bg)";
+        document.querySelectorAll(".quiz-opt").forEach(o => { if (o.dataset.correct === "true") o.classList.add("correct"); });
+        fb.innerHTML = `<div class="chip red" style="padding:10px 14px">Not quite — the best prompt tells the model what to change.</div>`;
+      }
+      fb.style.display = "block";
+    }
+  </script>
+</body>
+</html>

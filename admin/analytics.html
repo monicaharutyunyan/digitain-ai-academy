@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "admin", active: "analytics.html", title: "Analytics & Reporting" });
+    const cont = document.getElementById("content");
+
+    // sample 12-week enrollment/completion series
+    const enroll = [180,240,310,420,520,610,690,760,840,910,1010,1080];
+    const complete = [40,90,150,230,310,390,470,540,610,680,760,820];
+    const max = 1100;
+
+    function lineChart() {
+      const w = 640, h = 220, pad = 30;
+      const pts = (arr) => arr.map((v,i) => {
+        const x = pad + (i/(arr.length-1))*(w-pad*2);
+        const y = h-pad - (v/max)*(h-pad*2);
+        return [x,y];
+      });
+      const path = (arr,color,fill) => {
+        const p = pts(arr);
+        const d = "M" + p.map(pt=>pt.join(",")).join(" L");
+        const area = d + ` L${p[p.length-1][0]},${h-pad} L${p[0][0]},${h-pad} Z`;
+        return `${fill?`<path d="${area}" fill="${color}" opacity="0.08"/>`:""}<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`;
+      };
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">
+        ${[0,0.25,0.5,0.75,1].map(g=>`<line x1="${pad}" x2="${w-pad}" y1="${pad+g*(h-pad*2)}" y2="${pad+g*(h-pad*2)}" stroke="var(--border)" stroke-width="1"/>`).join("")}
+        ${path(enroll,"#00aabe",true)}
+        ${path(complete,"#16a34a",true)}
+        ${pts(enroll).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#00aabe"/>`).join("")}
+      </svg>`;
+    }
+
+    function donut() {
+      // engagement split
+      const segs = [["Video",46,"#00aabe"],["Quizzes",24,"#0891a5"],["Exercises",18,"#16a34a"],["Reading",12,"#7c3aed"]];
+      let acc = 0; const r=54, c=2*Math.PI*r;
+      const circles = segs.map(([,v,color])=>{
+        const len = (v/100)*c; const off = c - acc;
+        acc += len;
+        return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${color}" stroke-width="20" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${off}" transform="rotate(-90 70 70)"/>`;
+      }).join("");
+      return `<div class="flex items-center gap-16">
+        <svg width="140" height="140">${circles}</svg>
+        <div>${segs.map(([n,v,color])=>`<div class="flex items-center gap-8 text-sm" style="margin-bottom:8px"><span style="width:11px;height:11px;border-radius:3px;background:${color}"></span>${n} <span class="muted">${v}%</span></div>`).join("")}</div>
+      </div>`;
+    }
+
+    cont.innerHTML = `
+      <div class="between mb-24">
+        <div>
+          <h2 style="font-size:20px">Analytics &amp; reporting</h2>
+          <p class="muted" style="margin:4px 0 0">Enrollment, completion, engagement &amp; AI readiness</p>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn sm">Last 12 weeks ▾</button>
+          <button class="btn sm">All departments ▾</button>
+          <button class="btn primary sm">${icon("export",14)} Export (CSV / PDF)</button>
+        </div>
+      </div>
+
+      <div class="grid mb-24" style="grid-template-columns:repeat(4,1fr)">
+        ${ADMIN_STATS.map(s => `
+          <div class="stat">
+            <div class="stat-val">${s.val}</div>
+            <div class="stat-lbl">${s.label}</div>
+            <div class="stat-trend ${s.up?"trend-up":"trend-down"}">${s.up?"▲":"▼"} ${s.trend}</div>
+          </div>`).join("")}
+      </div>
+
+      <div class="row mb-24" style="align-items:flex-start">
+        <div class="card card-pad" style="flex:2">
+          <div class="between mb-16">
+            <h3 style="font-size:16px">Enrollment vs. completion</h3>
+            <div class="flex gap-16 text-sm">
+              <span class="flex items-center gap-8"><span style="width:11px;height:11px;border-radius:3px;background:#00aabe"></span>Enrolled</span>
+              <span class="flex items-center gap-8"><span style="width:11px;height:11px;border-radius:3px;background:#16a34a"></span>Completed</span>
+            </div>
+          </div>
+          ${lineChart()}
+        </div>
+        <div class="card card-pad" style="flex:1">
+          <h3 style="font-size:16px" class="mb-16">Engagement by activity</h3>
+          ${donut()}
+        </div>
+      </div>
+
+      <div class="row" style="align-items:flex-start">
+        <!-- Dept table -->
+        <div class="card" style="flex:2">
+          <div class="card-pad" style="border-bottom:1px solid var(--border)"><h3 style="font-size:16px">Department breakdown</h3></div>
+          <table class="tbl">
+            <thead><tr><th>Department</th><th>Learners</th><th>Completion</th><th>At risk</th><th>Readiness</th></tr></thead>
+            <tbody>
+              ${DEPARTMENTS.map(d => `
+                <tr>
+                  <td class="fw-600">${d.name}</td>
+                  <td>${d.learners}</td>
+                  <td style="min-width:150px">
+                    <div class="flex items-center gap-8">
+                      <div style="flex:1">${bar(d.completion, d.completion>70?"green":d.completion>50?"":"amber")}</div>
+                      <span class="text-xs muted">${d.completion}%</span>
+                    </div>
+                  </td>
+                  <td>${d.atRisk>10?`<span class="chip amber">${d.atRisk}</span>`:`<span class="chip">${d.atRisk}</span>`}</td>
+                  <td><span class="chip ${d.completion>70?"green":d.completion>50?"blue":"amber"} dot">${d.completion>70?"High":d.completion>50?"Medium":"Low"}</span></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- AI readiness insights -->
+        <div class="card card-pad" style="flex:1">
+          <h3 style="font-size:16px" class="mb-16">AI readiness insights</h3>
+          <div style="text-align:center;margin-bottom:16px">${ring(64,"var(--brand)",110)}<div class="muted text-sm mt-8">Organization-wide</div></div>
+          <div style="background:var(--success-bg);border-radius:10px;padding:12px;margin-bottom:10px" class="text-sm">
+            ✅ <strong>Customer Support</strong> leads at 81% completion.
+          </div>
+          <div style="background:var(--warning-bg);border-radius:10px;padding:12px;margin-bottom:10px" class="text-sm">
+            ⚠️ <strong>Legal &amp; Finance</strong> below target — consider reminders.
+          </div>
+          <div style="background:var(--brand-50);border-radius:10px;padding:12px" class="text-sm">
+            📈 Completion up <strong>+6%</strong> month-over-month.
+          </div>
+        </div>
+      </div>
+    `;
+  </script>
+</body>
+</html>

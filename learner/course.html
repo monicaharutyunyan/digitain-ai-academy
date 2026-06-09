@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "learner", active: "my-learning.html", title: "Course" });
+    const cont = document.getElementById("content");
+    const c = COURSES.find(x => x.id === "foundations");
+    const lvl = LEVELS.find(l => l.id === c.level);
+
+    function moduleBlock(m, idx) {
+      const complete = m.done === m.lessons;
+      const inProgress = m.done > 0 && !complete;
+      const locked = m.done === 0 && idx > 4;
+      const pct = Math.round((m.done / m.lessons) * 100);
+      // generate sample lesson rows for this module
+      const lessons = Array.from({length: m.lessons}, (_, i) => {
+        let status = "locked";
+        if (i < m.done) status = "done";
+        else if (i === m.done && inProgress) status = "current";
+        else if (complete) status = "done";
+        return { n: i+1, status };
+      });
+      const titles = MODULE_LESSON_TITLES[m.id] || [];
+      return `<div class="card mb-16" style="overflow:hidden">
+        <div class="between card-pad" style="background:var(--bg);border-bottom:1px solid var(--border)">
+          <div class="flex items-center gap-12">
+            <div style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;
+              background:${complete?"var(--success-bg)":inProgress?"var(--brand-50)":"var(--surface)"};
+              color:${complete?"var(--success)":inProgress?"var(--brand)":"var(--text-faint)"};border:1px solid var(--border)">
+              ${complete ? icon("check",16) : idx+1}
+            </div>
+            <div>
+              <div class="fw-700">${m.title}</div>
+              <div class="text-xs muted">${m.lessons} lessons · ${m.done}/${m.lessons} complete</div>
+            </div>
+          </div>
+          ${complete ? `<span class="chip green dot">Complete</span>` : inProgress ? `<span class="chip blue dot">In progress</span>` : `<span class="chip">${pct}%</span>`}
+        </div>
+        <div class="card-pad">
+          ${lessons.map((ls, i) => `
+            <a href="${ls.status!=="locked"?"lesson.html":"#"}" class="lesson-row">
+              <div class="lstat ${ls.status}">${ls.status==="done"?icon("check",14):ls.status==="locked"?icon("lock",12):icon("play",12)}</div>
+              <div style="flex:1">
+                <div class="fw-600 text-sm">${titles[i] || ("Lesson " + ls.n)}</div>
+                <div class="text-xs muted">${icon("play",11)} Video · ${5 + (i%5)} min · quiz + materials</div>
+              </div>
+              ${ls.status==="done"?`<span class="chip green">Done</span>`:ls.status==="current"?`<span class="chip blue">Resume</span>`:`<span class="faint text-xs">Locked</span>`}
+            </a>`).join("")}
+        </div>
+      </div>`;
+    }
+
+    const MODULE_LESSON_TITLES = {
+      m4: ["What Makes a Good Prompt","The Anatomy of a Prompt","Roles, Context & Constraints","Few-Shot & Examples","Iterating & Refining Prompts","Prompt Patterns for Daily Work"],
+      m1: ["What is Artificial Intelligence?","Generative AI Explained","How Large Language Models Work","AI in the Workplace Today","Myths & Realities of AI"],
+    };
+
+    cont.innerHTML = `
+      <a class="btn ghost sm mb-16" href="my-learning.html">← Back to My Learning</a>
+
+      <div class="path-banner mb-24">
+        <div style="position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
+          <div style="max-width:600px">
+            <div class="flex gap-8 mb-8">
+              <span class="chip" style="background:rgba(255,255,255,.18);color:#fff;border:none">${lvl.tag}</span>
+              <span class="chip" style="background:rgba(255,255,255,.18);color:#fff;border:none">Mandatory</span>
+            </div>
+            <h1 style="font-size:26px;margin-bottom:8px">${c.title}</h1>
+            <p style="opacity:.9;margin:0 0 14px">${c.desc}</p>
+            <div class="flex gap-16 text-sm" style="opacity:.9">
+              <span>${icon("content",14)} ${c.modules} modules</span>
+              <span>${icon("book",14)} ${c.lessons} lessons</span>
+              <span>${icon("clock",14)} ${c.hours} hours</span>
+            </div>
+          </div>
+          <div style="text-align:center">
+            ${ring(c.progress, "#fff", 96)}
+            <div style="opacity:.85;margin-top:8px;font-size:13px">Complete</div>
+            <a class="btn lg mt-8" style="background:#fff;color:var(--brand-dark);border:none" href="lesson.html">${icon("play",15)} Resume</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="between mb-16">
+        <h3 style="font-size:17px">Curriculum</h3>
+        <span class="muted text-sm">${c.moduleList.filter(m=>m.done===m.lessons).length} of ${c.modules} modules complete</span>
+      </div>
+      ${c.moduleList.map(moduleBlock).join("")}
+    `;
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Catalog — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "learner", active: "catalog.html", title: "Course Catalog" });
+    const cont = document.getElementById("content");
+
+    function card(c) {
+      const lvl = LEVELS.find(l => l.id === c.level);
+      const cta = c.locked
+        ? `<button class="btn sm" disabled style="opacity:.6">${icon("lock",13)} Locked</button>`
+        : c.enrolled
+          ? `<a class="btn primary sm" href="course.html">Continue</a>`
+          : `<a class="btn sm" href="course.html">Enroll</a>`;
+      return `<div class="course-card">
+        <div class="course-thumb" style="background:linear-gradient(135deg,${c.color},${c.color}aa)">
+          <span style="font-size:40px">${c.icon}</span>
+          <span class="chip lvl" style="background:rgba(255,255,255,.92);color:${c.color};border:none">${lvl.tag}</span>
+        </div>
+        <div class="course-body">
+          <div class="text-xs fw-600" style="color:${c.color}">${c.subtitle}</div>
+          <h4>${c.title}</h4>
+          <p class="text-sm muted" style="margin:0;flex:1">${c.desc}</p>
+          ${c.enrolled ? bar(c.progress, c.progress>60?"green":"") : ""}
+          <div class="course-meta">${icon("content",13)} ${c.modules} modules <span>·</span> ${icon("book",13)} ${c.lessons} lessons <span>·</span> ${icon("clock",13)} ${c.hours}h</div>
+          <div class="between" style="margin-top:4px">
+            ${c.enrolled ? `<span class="chip green dot">Enrolled</span>` : `<span class="chip">Available</span>`}
+            ${cta}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function section(levelId) {
+      const lvl = LEVELS.find(l => l.id === levelId);
+      const list = COURSES.filter(c => c.level === levelId);
+      return `<div class="mb-24">
+        <div class="between mb-16">
+          <div class="flex items-center gap-12">
+            <span class="chip dot" style="background:${lvl.color}1a;color:${lvl.color};border:none">Level ${lvl.id}</span>
+            <h3 style="font-size:17px">${lvl.name}</h3>
+            <span class="chip">${lvl.tag}</span>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr)">${list.map(card).join("")}</div>
+      </div>`;
+    }
+
+    cont.innerHTML = `
+      <div class="between mb-24">
+        <div>
+          <h2 style="font-size:20px">Explore learning paths</h2>
+          <p class="muted" style="margin:4px 0 0">Progress through three levels — from foundations to AI leadership.</p>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn sm">${icon("filter",14)} All departments</button>
+          <button class="btn sm">All levels</button>
+        </div>
+      </div>
+      ${section(1)}
+      ${section(2)}
+      ${section(3)}
+    `;
+  </script>
+</body>
+</html>

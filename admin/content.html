@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "admin", active: "content.html", title: "Content" });
+    const cont = document.getElementById("content");
+
+    cont.innerHTML = `
+      <div class="between mb-24">
+        <div>
+          <h2 style="font-size:20px">Course content</h2>
+          <p class="muted" style="margin:4px 0 0">Courses → Modules → Lessons · ${ADMIN_CONTENT.length} courses available</p>
+        </div>
+      </div>
+
+      <div class="grid mb-24" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat"><div class="stat-val">${ADMIN_CONTENT.length}</div><div class="stat-lbl">Courses</div></div>
+        <div class="stat"><div class="stat-val">${ADMIN_CONTENT.reduce((s,c)=>s+c.modules,0)}</div><div class="stat-lbl">Modules</div></div>
+        <div class="stat"><div class="stat-val">${ADMIN_CONTENT.reduce((s,c)=>s+c.lessons,0)}</div><div class="stat-lbl">Lessons</div></div>
+        <div class="stat"><div class="stat-val">${ADMIN_CONTENT.reduce((s,c)=>s+c.enrolled,0).toLocaleString()}</div><div class="stat-lbl">Total enrolled</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad between" style="border-bottom:1px solid var(--border)">
+          <h3 style="font-size:16px">All courses</h3>
+          <div class="flex gap-8">
+            <button class="btn sm">All levels ▾</button>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Course</th><th>Level</th><th>Modules</th><th>Lessons</th><th>Localization</th><th>Enrolled</th><th></th></tr></thead>
+          <tbody>
+            ${ADMIN_CONTENT.map(c => `
+              <tr>
+                <td class="fw-600">${c.title}</td>
+                <td><span class="chip">${c.level}</span></td>
+                <td>${c.modules}</td>
+                <td>${c.lessons}</td>
+                <td>
+                  <span class="chip green" style="padding:3px 8px">HY</span>
+                  <span class="chip green" style="padding:3px 8px">EN</span>
+                </td>
+                <td>${c.enrolled.toLocaleString()}</td>
+                <td><button class="btn ghost sm">View</button></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Course structure (read-only outline) -->
+      <div class="card card-pad mt-24">
+        <div class="between mb-16">
+          <h3 style="font-size:16px">Course structure — AI Foundations & Workplace Productivity</h3>
+        </div>
+        ${COURSES.find(c=>c.id==="foundations").moduleList.map((m,i) => `
+          <div class="between" style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg)">
+            <div class="flex items-center gap-12">
+              <span style="width:26px;height:26px;border-radius:7px;background:var(--brand-50);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px">${i+1}</span>
+              <span class="fw-600">${m.title}</span>
+              <span class="chip">${m.lessons} lessons</span>
+            </div>
+          </div>`).join("")}
+      </div>
+    `;
+  </script>
+</body>
+</html>

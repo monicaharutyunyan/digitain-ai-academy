@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Learning — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "learner", active: "my-learning.html", title: "My Learning" });
+    const cont = document.getElementById("content");
+    const mine = COURSES.filter(c => c.enrolled);
+
+    function pathRow(c) {
+      const lvl = LEVELS.find(l => l.id === c.level);
+      return `<div class="card card-pad mb-16">
+        <div class="flex gap-16" style="align-items:flex-start">
+          <div style="width:64px;height:64px;border-radius:14px;background:${c.color}1a;display:grid;place-items:center;font-size:30px;flex-shrink:0">${c.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div class="between">
+              <div>
+                <div class="text-xs fw-600" style="color:${c.color}">${lvl.tag} · ${c.subtitle}</div>
+                <h3 style="font-size:17px;margin-top:2px">${c.title}</h3>
+              </div>
+              <a class="btn primary" href="course.html">${icon("play",15)} Continue</a>
+            </div>
+            <div class="flex gap-16 mt-16" style="align-items:center">
+              <div style="flex:1">${bar(c.progress, c.progress>60?"green":"")}</div>
+              <span class="fw-700 text-sm">${c.progress}%</span>
+            </div>
+            <div class="course-meta mt-8">
+              ${icon("content",13)} ${c.modules} modules <span>·</span>
+              ${icon("book",13)} ${c.lessons} lessons <span>·</span>
+              ${icon("clock",13)} ${c.hours}h total
+            </div>
+            <div class="mt-16">
+              ${c.moduleList ? c.moduleList.slice(0,4).map(m => `
+                <div class="between text-sm" style="padding:8px 0;border-top:1px solid var(--border)">
+                  <span class="flex items-center gap-8">
+                    ${m.done === m.lessons
+                      ? `<span style="color:var(--success)">${icon("check",15)}</span>`
+                      : m.done > 0
+                        ? `<span style="color:var(--brand)">${icon("play",13)}</span>`
+                        : `<span class="faint">${icon("lock",13)}</span>`}
+                    ${m.title}
+                  </span>
+                  <span class="muted">${m.done}/${m.lessons}</span>
+                </div>`).join("") : ""}
+              ${c.moduleList && c.moduleList.length>4 ? `<a class="btn ghost sm" style="margin-top:8px" href="course.html">View all ${c.moduleList.length} modules ${icon("arrow",13)}</a>`:""}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    cont.innerHTML = `
+      <div class="grid mb-24" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><div class="stat-val">2</div><div class="stat-lbl">Active paths</div></div>
+        <div class="stat"><div class="stat-val">46%</div><div class="stat-lbl">Average progress</div></div>
+        <div class="stat"><div class="stat-val">9 days</div><div class="stat-lbl">Nearest deadline</div></div>
+      </div>
+      <h3 style="font-size:16px" class="mb-16">In progress</h3>
+      ${mine.map(pathRow).join("")}
+    `;
+  </script>
+</body>
+</html>

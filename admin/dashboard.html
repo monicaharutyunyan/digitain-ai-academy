@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Overview — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "admin", active: "dashboard.html", title: "Overview" });
+    const cont = document.getElementById("content");
+
+    // simple inline bar chart for completion by department
+    function deptBars() {
+      return DEPARTMENTS.map(d => `
+        <div style="margin-bottom:14px">
+          <div class="between text-sm mb-8">
+            <span class="fw-600">${d.name}</span>
+            <span class="muted">${d.completion}% · ${d.learners} learners</span>
+          </div>
+          ${bar(d.completion, d.completion>70?"green":d.completion>50?"":"amber")}
+        </div>`).join("");
+    }
+
+    cont.innerHTML = `
+      <div class="between mb-24">
+        <div>
+          <h2 style="font-size:20px">Organization overview</h2>
+          <p class="muted" style="margin:4px 0 0">AI readiness across Digitain · Updated today</p>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn sm">Last 30 days ▾</button>
+          <button class="btn primary sm">${icon("export",14)} Export report</button>
+        </div>
+      </div>
+
+      <!-- KPI tiles -->
+      <div class="grid mb-24" style="grid-template-columns:repeat(4,1fr)">
+        ${ADMIN_STATS.map(s => `
+          <div class="stat">
+            <div class="stat-ico" style="background:${s.color}1a;color:${s.color};font-size:20px">${s.ico}</div>
+            <div class="stat-val">${s.val}</div>
+            <div class="stat-lbl">${s.label}</div>
+            <div class="stat-trend ${s.up?"trend-up":"trend-down"}">${s.up?"▲":"▼"} ${s.trend}</div>
+          </div>`).join("")}
+      </div>
+
+      <div class="row" style="align-items:flex-start">
+        <!-- Completion by dept -->
+        <div class="card card-pad" style="flex:2">
+          <div class="between mb-16">
+            <h3 style="font-size:16px">Completion by department</h3>
+            <a class="btn ghost sm" href="analytics.html">Full analytics ${icon("arrow",14)}</a>
+          </div>
+          ${deptBars()}
+        </div>
+
+        <!-- Right column -->
+        <div style="flex:1;min-width:0" class="grid">
+          <!-- AI readiness gauge -->
+          <div class="card card-pad" style="text-align:center">
+            <h3 style="font-size:16px" class="mb-16">Org AI Readiness</h3>
+            ${ring(64, "var(--brand)", 120)}
+            <div class="muted text-sm mt-8">Weighted across enrollment, completion &amp; assessments</div>
+            <div class="flex gap-8 mt-16" style="justify-content:center">
+              <span class="chip green dot">+6% MoM</span>
+              <span class="chip">Target 80%</span>
+            </div>
+          </div>
+
+          <!-- At-risk -->
+          <div class="card card-pad">
+            <div class="between mb-16">
+              <h3 style="font-size:16px">Needs attention</h3>
+              <span class="chip red">80 learners</span>
+            </div>
+            ${DEPARTMENTS.filter(d=>d.atRisk>10).map(d => `
+              <div class="between" style="padding:9px 0;border-bottom:1px solid var(--border)">
+                <span class="text-sm fw-600">${d.name}</span>
+                <span class="chip amber">${d.atRisk} at risk</span>
+              </div>`).join("")}
+            <a class="btn ghost sm w-full mt-8" href="users.html">Review learners ${icon("arrow",14)}</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path enrollment table -->
+      <div class="card mt-24">
+        <div class="card-pad between" style="border-bottom:1px solid var(--border)">
+          <h3 style="font-size:16px">Learning paths</h3>
+          <a class="btn ghost sm" href="content.html">View content ${icon("arrow",14)}</a>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Path</th><th>Level</th><th>Enrolled</th><th>Avg. completion</th></tr></thead>
+          <tbody>
+            ${ADMIN_CONTENT.map(c => `
+              <tr>
+                <td class="fw-600">${c.title}</td>
+                <td><span class="chip">${c.level}</span></td>
+                <td>${c.enrolled.toLocaleString()}</td>
+                <td style="min-width:160px">${bar(40 + (c.enrolled % 50))}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignments — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "admin", active: "assignments.html", title: "Assignments" });
+    const cont = document.getElementById("content");
+    const scopeChip = { "Company-wide":"blue", "Organization":"blue", "Department":"green", "Location":"purple", "Role-based":"amber" };
+
+    cont.innerHTML = `
+      <div class="between mb-24">
+        <div>
+          <h2 style="font-size:20px">Learning assignments</h2>
+          <p class="muted" style="margin:4px 0 0">Assign paths by department, location, or role</p>
+        </div>
+        <button class="btn primary sm">${icon("plus",14)} New assignment</button>
+      </div>
+
+      <div class="row" style="align-items:flex-start">
+        <!-- Assignment builder -->
+        <div class="card card-pad" style="flex:1">
+          <h3 style="font-size:16px" class="mb-16">Create assignment</h3>
+
+          <label class="field-label">Learning path</label>
+          <select class="input" style="margin-bottom:16px">
+            ${ADMIN_CONTENT.map(c=>`<option>${c.title}</option>`).join("")}
+          </select>
+
+          <label class="field-label">Assign to</label>
+          <div class="flex gap-8 mb-16" style="flex-wrap:wrap">
+            <button class="btn sm primary">All employees</button>
+            <button class="btn sm">Organization</button>
+            <button class="btn sm">Department</button>
+            <button class="btn sm">Location</button>
+            <button class="btn sm">Role</button>
+            <button class="btn sm">Individuals</button>
+          </div>
+
+          <label class="field-label">Due date</label>
+          <input class="input" type="text" value="30 Jun 2026" style="margin-bottom:16px"/>
+
+          <label class="field-label">Options</label>
+          <label class="text-sm flex items-center gap-8" style="margin-bottom:8px"><input type="checkbox" checked/> Mandatory completion</label>
+          <label class="text-sm flex items-center gap-8" style="margin-bottom:8px"><input type="checkbox" checked/> Send email notification</label>
+          <label class="text-sm flex items-center gap-8" style="margin-bottom:20px"><input type="checkbox"/> Auto-enroll new hires</label>
+
+          <div style="background:var(--brand-50);border-radius:10px;padding:12px 14px;margin-bottom:16px" class="text-sm">
+            ${icon("users",14)} This will assign to <strong>1,284 employees</strong>.
+          </div>
+          <button class="btn primary block">Create &amp; notify</button>
+        </div>
+
+        <!-- Active assignments -->
+        <div class="card" style="flex:2">
+          <div class="card-pad between" style="border-bottom:1px solid var(--border)">
+            <h3 style="font-size:16px">Active &amp; scheduled</h3>
+            <span class="muted text-sm">${ASSIGNMENTS.length} assignments</span>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>Assignment</th><th>Scope</th><th>Learners</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              ${ASSIGNMENTS.map(a => `
+                <tr>
+                  <td class="fw-600">${a.name}</td>
+                  <td><span class="chip ${scopeChip[a.scope]||""} dot">${a.scope}</span></td>
+                  <td>${a.learners.toLocaleString()}</td>
+                  <td class="muted">${a.due}</td>
+                  <td>${statusChip(a.status)}</td>
+                  <td><button class="btn ghost sm">⋯</button></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  </script>
+</body>
+</html>

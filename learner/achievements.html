@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achievements — Digitain AI Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    renderShell({ portal: "learner", active: "achievements.html", title: "Achievements" });
+    const cont = document.getElementById("content");
+    const earned = BADGES.filter(b => b.earned).length;
+
+    cont.innerHTML = `
+      <!-- Profile summary -->
+      <div class="card card-pad mb-24">
+        <div class="flex gap-16 items-center">
+          <div class="avatar" style="width:72px;height:72px;font-size:26px">${CURRENT_USER.initials}</div>
+          <div style="flex:1">
+            <h2 style="font-size:20px">${CURRENT_USER.name}</h2>
+            <div class="muted">${CURRENT_USER.role} · ${CURRENT_USER.department} · ${CURRENT_USER.level}</div>
+            <div class="flex gap-8 mt-8">
+              <span class="chip blue dot">${earned} badges</span>
+              <span class="chip green dot">${CERTIFICATES.length} certificate</span>
+              <span class="chip amber dot">🔥 5-day streak</span>
+            </div>
+          </div>
+          <div style="text-align:center">${ring(46, "var(--brand)", 84)}<div class="text-xs muted mt-8">Overall</div></div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="between mb-16">
+        <h3 style="font-size:17px">Badges</h3>
+        <span class="muted text-sm">${earned} of ${BADGES.length} earned</span>
+      </div>
+      <div class="grid mb-24" style="grid-template-columns:repeat(6,1fr)">
+        ${BADGES.map(b => `
+          <div class="card badge-tile ${b.earned?"":"locked"}">
+            <div class="badge-medal" style="background:${b.color}1a;color:${b.color}">${b.earned?b.emoji:"🔒"}</div>
+            <div class="fw-700 text-sm">${b.name}</div>
+            <div class="text-xs muted" style="margin-top:4px">${b.desc}</div>
+          </div>`).join("")}
+      </div>
+
+      <!-- Certificates -->
+      <h3 style="font-size:17px" class="mb-16">Certificates</h3>
+      <div class="grid mb-24" style="grid-template-columns:repeat(2,1fr)">
+        ${CERTIFICATES.map(c => `
+          <div class="cert">
+            <div style="width:56px;height:56px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;flex-shrink:0">${icon("cert",28)}</div>
+            <div style="flex:1">
+              <div class="fw-700">${c.title}</div>
+              <div class="text-sm muted">Issued ${c.date} · ID ${c.id}</div>
+              <div class="flex gap-8 mt-8">
+                <button class="btn sm">${icon("download",14)} Download PDF</button>
+                <button class="btn ghost sm">Share</button>
+              </div>
+            </div>
+          </div>`).join("")}
+        <div class="cert" style="border-style:dashed;background:var(--bg);opacity:.8">
+          <div style="width:56px;height:56px;border-radius:12px;background:var(--border);color:var(--text-faint);display:grid;place-items:center;flex-shrink:0">${icon("lock",26)}</div>
+          <div>
+            <div class="fw-700 muted">AI Foundations & Workplace Productivity</div>
+            <div class="text-sm muted">Complete the path to unlock · 68% done</div>
+            <div style="width:200px;margin-top:8px">${bar(68,"green")}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  </script>
+</body>
+</html>
